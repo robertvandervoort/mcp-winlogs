@@ -1,0 +1,135 @@
+{
+  "info": {
+    "_postman_id": "9f7f3b9e-3f97-4f12-9a53-2e5b7920d0a1",
+    "name": "WinLog Local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for WinLog MCP server running locally on port 50000."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Dynamic time window and defaults",
+          "const preset = pm.environment.get('timePreset') || 'last_24h';",
+          "const now = new Date();",
+          "function iso(d) { return new Date(d).toISOString(); }",
+          "let start = null;",
+          "switch (preset) {",
+          "  case 'last_15m': start = new Date(now.getTime() - 15*60*1000); break;",
+          "  case 'last_1h': start = new Date(now.getTime() - 60*60*1000); break;",
+          "  case 'last_6h': start = new Date(now.getTime() - 6*60*60*1000); break;",
+          "  case 'last_24h': start = new Date(now.getTime() - 24*60*60*1000); break;",
+          "  case 'last_7d': start = new Date(now.getTime() - 7*24*60*60*1000); break;",
+          "  case 'custom': start = null; break;",
+          "  default:",
+          "    const hours = Number(pm.environment.get('hoursBack'));",
+          "    const days = Number(pm.environment.get('daysBack'));",
+          "    if (!isNaN(hours) && hours > 0) { start = new Date(now.getTime() - hours*60*60*1000); }",
+          "    else if (!isNaN(days) && days > 0) { start = new Date(now.getTime() - days*24*60*60*1000); }",
+          "    else { start = new Date(now.getTime() - 24*60*60*1000); }",
+          "}",
+          "if (preset !== 'custom') {",
+          "  pm.environment.set('startTime', iso(start));",
+          "  pm.environment.set('endTime', iso(now));",
+          "}",
+          "if (!pm.environment.get('defaultLog')) pm.environment.set('defaultLog', 'System');",
+          "if (!pm.environment.get('maxEvents')) pm.environment.set('maxEvents', '100');"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Retrieve Logs",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"log_name\": \"{{defaultLog}}\",\n  \"start_time\": \"{{startTime}}\",\n  \"end_time\": \"{{endTime}}\",\n  \"max_events\": {{maxEvents}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tools/retrieve-logs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tools",
+            "retrieve-logs"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Find Reboots",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"log_name\": \"{{defaultLog}}\",\n  \"start_time\": \"{{startTime}}\",\n  \"end_time\": \"{{endTime}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tools/find-reboots",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tools",
+            "find-reboots"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Diagnose BSOD",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": {
+          "raw": "{{baseUrl}}/tools/diagnose-bsod",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tools",
+            "diagnose-bsod"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:50000" }
+  ]
+}
+
+

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/2024-11-05/mcp.json",
+  "mcpServers": {
+    "WinLog": {
+      "command": ".\\.venv\\Scripts\\python.exe",
+      "args": ["src\\winlog_stdio.py"],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      },
+      "timeout": 120000
+    }
+  }
+}
+
+
